@@ -1,0 +1,37 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build directories
+bin/
+obj/
+
+# Test results
+TestResults/
+
+# DotNetCore
+*.dll
+*.exe
+*.apphost
+*.pdb
+
+# Logs
+*.log
+
+# Cache
+*.cache
+*.db
+
+# WPF app data
+*.g.cs
+*.g.i.cs
+
+# Backup files
+*~
+*.tmp
+*.bak
+
+# NuGet packages
+*.nupkg
+packages/
