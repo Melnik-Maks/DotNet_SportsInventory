@@ -1,5 +1,7 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using System.Collections.Generic;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Lab4.SportsInventory.Enums;
+using Lab4.SportsInventory.Interfaces;
 using Lab4.SportsInventory.Models;
 using Lab4.SportsInventory.Services;
 
@@ -8,15 +10,14 @@ namespace Lab4.Tests
     [TestClass]
     public class Tests
     {
-        // 1. Загальна вага футбольного інвентарю
         [TestMethod]
-        public void TestFootballWeight()
+        public void FootballWeight_Total()
         {
             var items = new SportsEquipment[]
             {
                 new FootballBall("Adidas", 0.45, SurfaceType.Grass),
                 new FootballBall("Nike",   0.44, SurfaceType.Indoor),
-                new TennisRacket("Babolat", 0.31, RacketMaterial.Graphite)
+                new TennisRacket("Babolat",0.31, RacketMaterial.Graphite)
             };
 
             double total = InventoryCalculator.TotalWeightBySport(items, SportType.Football);
@@ -24,15 +25,14 @@ namespace Lab4.Tests
             Assert.AreEqual(0.89, total, 0.001);
         }
 
-        // 2. Загальна вага тенісного інвентарю
         [TestMethod]
-        public void TestTennisWeight()
+        public void TennisWeight_Total()
         {
             var items = new SportsEquipment[]
             {
                 new FootballBall("Adidas", 0.45, SurfaceType.Grass),
-                new TennisRacket("Babolat", 0.31, RacketMaterial.Graphite),
-                new TennisRacket("Wilson",  0.30, RacketMaterial.Aluminum)
+                new TennisRacket("Babolat",0.31, RacketMaterial.Graphite),
+                new TennisRacket("Wilson", 0.30, RacketMaterial.Aluminum)
             };
 
             double total = InventoryCalculator.TotalWeightBySport(items, SportType.Tennis);
@@ -40,9 +40,8 @@ namespace Lab4.Tests
             Assert.AreEqual(0.61, total, 0.001);
         }
 
-        // 3. Перевірка тиску в межах норми
         [TestMethod]
-        public void TestBallPressureOk()
+        public void BallPressure_Ok()
         {
             var ball = new FootballBall("Adidas", 0.45, SurfaceType.Grass);
 
@@ -51,9 +50,8 @@ namespace Lab4.Tests
             Assert.IsTrue(ok);
         }
 
-        // 4. Перевірка тиску нижче норми
         [TestMethod]
-        public void TestBallPressureLow()
+        public void BallPressure_Low()
         {
             var ball = new FootballBall("Adidas", 0.45, SurfaceType.Grass);
 
@@ -62,9 +60,8 @@ namespace Lab4.Tests
             Assert.IsFalse(ok);
         }
 
-        // 5. Перевірка тиску вище норми
         [TestMethod]
-        public void TestBallPressureHigh()
+        public void BallPressure_High()
         {
             var ball = new FootballBall("Adidas", 0.45, SurfaceType.Grass);
 
@@ -73,9 +70,8 @@ namespace Lab4.Tests
             Assert.IsFalse(ok);
         }
 
-        // 6. Баланс ракетки: head-light
         [TestMethod]
-        public void TestRacketBalanceHeadLight()
+        public void RacketBalance_HeadLight()
         {
             var racket = new TennisRacket("Babolat", 0.31, RacketMaterial.Graphite);
 
@@ -84,9 +80,8 @@ namespace Lab4.Tests
             Assert.AreEqual("Head-Light", balance);
         }
 
-        // 7. Баланс ракетки: balanced
         [TestMethod]
-        public void TestRacketBalanceMiddle()
+        public void RacketBalance_Balanced()
         {
             var racket = new TennisRacket("Babolat", 0.31, RacketMaterial.Graphite);
 
@@ -95,9 +90,8 @@ namespace Lab4.Tests
             Assert.AreEqual("Balanced", balance);
         }
 
-        // 8. Баланс ракетки: head-heavy
         [TestMethod]
-        public void TestRacketBalanceHeadHeavy()
+        public void RacketBalance_HeadHeavy()
         {
             var racket = new TennisRacket("Babolat", 0.31, RacketMaterial.Graphite);
 
@@ -106,29 +100,78 @@ namespace Lab4.Tests
             Assert.AreEqual("Head-Heavy", balance);
         }
 
-        // 9. Оцінка зносу в межах 0..1
         [TestMethod]
-        public void TestWearRange()
+        public void Wear_InRange()
         {
             var ball = new FootballBall("Nike", 0.44, SurfaceType.Turf);
 
-            double wear = ball.EvaluateWear(usageHours: 500, maintenanceScore: 0.5);
+            double wear = ball.EvaluateWear(500, 0.5);
 
             Assert.IsTrue(wear >= 0.0 && wear <= 1.0);
         }
 
-        // 10. Термін служби зменшується при великих навантаженнях
         [TestMethod]
-        public void TestServiceLifeChanges()
+        public void ServiceLife_Changes()
         {
             var racket = new TennisRacket("Wilson", 0.30, RacketMaterial.Aluminum);
 
-            double lifeLowLoad = racket.CalculateServiceLife(yearlyHours: 50);
-            double lifeHighLoad = racket.CalculateServiceLife(yearlyHours: 500);
+            double lifeLow = racket.CalculateServiceLife(50);
+            double lifeHigh = racket.CalculateServiceLife(500);
 
-            Assert.IsTrue(lifeLowLoad > lifeHighLoad);
-            Assert.IsTrue(lifeLowLoad > 0);
-            Assert.IsTrue(lifeHighLoad > 0);
+            Assert.IsTrue(lifeLow > lifeHigh);
+            Assert.IsTrue(lifeLow > 0);
+            Assert.IsTrue(lifeHigh > 0);
+        }
+
+
+        [TestMethod]
+        public void BasketballPressure_Ok()
+        {
+            var ball = new Basketball("Spalding", 0.62, SurfaceType.Indoor);
+
+            bool ok = ball.CheckPressure(0.8);
+
+            Assert.IsTrue(ok);
+        }
+
+        [TestMethod]
+        public void BasketballPressure_TooHigh()
+        {
+            var ball = new Basketball("Spalding", 0.62, SurfaceType.Indoor);
+
+            bool ok = ball.CheckPressure(1.1);
+
+            Assert.IsFalse(ok);
+        }
+
+        [TestMethod]
+        public void WearableList_Polymorphism()
+        {
+            IWearable fBall = new FootballBall("Adidas", 0.45, SurfaceType.Grass);
+            IWearable racket = new TennisRacket("Babolat", 0.31, RacketMaterial.Graphite);
+            IWearable bBall = new Basketball("Spalding", 0.62, SurfaceType.Indoor);
+
+            var list = new List<IWearable> { fBall, racket, bBall };
+
+            double avgWear = WearAnalysisService.AverageWear(list, 500, 0.5);
+
+            Assert.IsTrue(avgWear >= 0.0 && avgWear <= 1.0);
+        }
+
+        [TestMethod]
+        public void PressureCheck_Polymorphism()
+        {
+            var list = new List<IPressureCheck>
+            {
+                new FootballBall("Adidas", 0.45, SurfaceType.Grass),
+                new Basketball("Spalding", 0.62, SurfaceType.Indoor)
+            };
+
+            bool firstOk = list[0].CheckPressure(0.9);
+            bool secondOk = list[1].CheckPressure(0.8);
+
+            Assert.IsTrue(firstOk);
+            Assert.IsTrue(secondOk);
         }
     }
 }

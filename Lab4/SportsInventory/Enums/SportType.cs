@@ -9,7 +9,8 @@ namespace Lab4.SportsInventory.Enums
     public enum SportType
     {
         Football,
-        Tennis
+        Tennis,
+        Basketball
     }
 }
 

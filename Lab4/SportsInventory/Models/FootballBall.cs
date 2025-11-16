@@ -4,10 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Lab4.SportsInventory.Enums;
+using Lab4.SportsInventory.Interfaces;
 
 namespace Lab4.SportsInventory.Models
 {
-    public class FootballBall : SportsEquipment
+    public class FootballBall : SportsEquipment, IPressureCheck
     {
         public SurfaceType Surface { get; }
 
